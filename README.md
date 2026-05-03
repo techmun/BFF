@@ -8,22 +8,22 @@ This solution defines a dual-channel BFF architecture:
 - Customer BFF for self-service purchase journeys
 - Agent BFF for assisted purchase flows with policy-governed actions
 
-The BFF provides orchestration across quote creation, pricing, submission, payment initiation, and payment confirmation while keeping the portal contracts stable and channel-specific.
+The BFF is implemented with ASP.NET Core 10 and deployed on Microsoft Azure. It provides orchestration across quote creation, pricing, submission, payment initiation, and payment confirmation while keeping portal contracts stable and channel-specific.
 
 ## Architecture Highlights
 
-- API Gateway with WAF, rate limiting, and JWT pre-validation
-- Stateless BFF services with orchestration, response shaping, and API versioning
-- Integration with Quotation and Payment microservices via REST
-- External payment gateway interaction through Payment service tokenized flows
-- Event-driven reconciliation for cross-service consistency
+- Azure API Management and Application Gateway (WAF) at the edge
+- Channel-isolated Customer and Agent BFF services on AKS
+- REST integration with Quotation and Payment microservices
+- Tokenized payment flow via Payment service and external payment gateway
+- Core flow coverage from quote creation to payment confirmation
 
 ## Consistency and Integrity
 
 - Idempotency keys for quote submit and payment confirm operations
-- Optimistic concurrency control for quote updates (ETag/version)
-- Saga-style orchestration with compensating handling for payment failure
-- Outbox/event relay plus scheduled reconciliation jobs to resolve state drift
+- Optimistic concurrency checks for quote mutation safety
+- Eventual consistency across quote and payment lifecycle
+- Reconciliation process to correct quote-payment state mismatches
 
 ## Security and PII Compliance
 
@@ -36,19 +36,19 @@ The BFF provides orchestration across quote creation, pricing, submission, payme
 ## Observability and Operations
 
 - OpenTelemetry traces with end-to-end correlation IDs
-- Structured logs, golden signals, and business funnel metrics
-- SLO-based alerts with burn-rate monitoring
-- Runbooks and synthetic journey checks for proactive issue detection
+- Azure Monitor, Application Insights, and Log Analytics integration
+- Request latency/error metrics, conversion metrics, payment success metrics
+- SLO-based alerts and runbooks for payment, auth, and reconciliation incidents
 
 ## Deployment Strategy
 
-- Kubernetes-based deployment across multiple availability zones
-- Horizontal autoscaling and progressive delivery (canary/blue-green)
-- DevSecOps pipeline with SAST, SCA, secret scanning, IaC scanning, and signed artifacts
+- ASP.NET Core 10 container workloads on Azure Kubernetes Service (AKS)
+- API front door via APIM and Application Gateway with WAF
+- Azure Key Vault, managed identities, and private networking controls
+- CI/CD via Azure DevOps Pipelines or GitHub Actions with DevSecOps gates
 
 ## Artifacts
 
-- [Generated BFF Solution Design](docs/bff-solution-design.md)
-- [Architecture Diagram Section](docs/bff-solution-design.md#11-architecture-diagram-mermaid)
-- [Solution Architecture Agent](.github/agents/solution-architecture.agent.md)
-- [Solution Architecture Skill](.github/skills/solution-architecture-design/SKILL.md)
+- [BFF Solution Design](docs/bff-solution-design.md)
+- [Core Flow Diagram](docs/bff-solution-design.md#core-flow-diagram)
+- [Architecture Diagram](docs/bff-solution-design.md#10-architecture-diagram-mermaid)
