@@ -10,6 +10,20 @@ This solution defines a dual-channel BFF architecture:
 
 The BFF is implemented with ASP.NET Core 10 and deployed on Microsoft Azure. It provides orchestration across quote creation, pricing, submission, payment initiation, and payment confirmation while keeping portal contracts stable and channel-specific.
 
+## Customer BFF vs Agent BFF
+
+| Aspect | Customer Portal BFF | Agent Portal BFF |
+|---|---|---|
+| Primary user | End-customer | Licensed agent acting for customer |
+| Main goal | Self-service purchase | Assisted purchase on behalf of customer |
+| API payloads | Simplified, minimal fields | Richer payloads for assisted workflows |
+| Authorization model | Strict self-access (own data) | Role + policy checks for delegated actions |
+| Supported actions | Standard quote and payment flow | Advanced quote updates, delegated operations, optional refund flows |
+| Audit requirements | Standard business audit | Enhanced audit with agent identity and action reason |
+| UX/response style | Customer-friendly statuses and guidance | Operational statuses with additional control context |
+
+In short: Customer BFF optimizes for simplicity and safety, while Agent BFF optimizes for controlled flexibility and stronger governance.
+
 ## Architecture Highlights
 
 - Azure API Management and Application Gateway (WAF) at the edge

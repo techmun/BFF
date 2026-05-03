@@ -61,6 +61,22 @@ These are practical endpoint assumptions used by the BFF.
 - Agent BFF API returns richer quote controls and agent-only actions with stricter authorization and audit.
 - Both BFF APIs are implemented as separate ASP.NET Core 10 services to keep channel contracts isolated.
 
+### Customer Portal BFF vs Agent Portal BFF
+| Aspect | Customer Portal BFF | Agent Portal BFF |
+|---|---|---|
+| User context | Authenticated policy buyer | Authenticated insurance agent acting for a customer |
+| Business objective | Fast self-service quote-to-buy journey | Assisted quote-to-buy journey with operational controls |
+| API contract design | Minimal fields, simplified response model | Expanded fields, richer workflow/state context |
+| Authorization policy | Self-only data access and actions | Delegated actions gated by RBAC + ABAC policy rules |
+| Allowed operations | Create quote, price, submit, pay, check status | Create/update/price/submit for customer, initiate/confirm payment, controlled refund paths |
+| Validation strictness | Guided validations for user input quality | Additional compliance and override validations |
+| Audit and traceability | Standard transaction audit | Enhanced audit with agent id, acting-on-behalf-of context, and reason capture |
+| Error and status messaging | User-friendly, simplified messages | Operationally detailed messages for agent handling |
+
+Design intent:
+- Customer BFF prioritizes simplicity, guardrails, and low-friction conversion.
+- Agent BFF prioritizes controlled flexibility, governance, and stronger auditability.
+
 ### Core Flows
 1. Quote creation and pricing
 - Portal calls BFF.
